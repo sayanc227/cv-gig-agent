@@ -1,7 +1,7 @@
 import json
 import re
 import requests
-from typing import Optional
+from typing import Optional, List, Tuple
 from fetchers.base import JobItem
 from candidate_profile import CANDIDATE_PROFILE
 from config import GEMINI_API_KEY, GEMINI_MODEL
