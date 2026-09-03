@@ -15,6 +15,8 @@ class GigAnalysisAgent:
     def __init__(self, api_key: str = GEMINI_API_KEY, model: str = GEMINI_MODEL):
         self.api_key = api_key
         self.model = model
+        self._active_model = None
+        self._active_version = "v1"
 
     def analyze_job(self, job: JobItem) -> JobItem:
         """Evaluate a single job posting and populate analysis fields."""
@@ -76,12 +78,70 @@ JSON FORMAT:
 
         return job
 
-    def _call_gemini_api(self, prompt: str) -> Optional[dict]:
-        """Call Gemini REST API with automatic model fallback."""
-        candidate_models = [self.model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
-        # Remove duplicates preserving order
-        unique_models = list(dict.fromkeys(m for m in candidate_models if m))
+    def _discover_available_models(self) -> List[tuple]:
+        """
+        Dynamically query Google AI Studio to see which models and endpoints
+        are active and authorized for this specific API key.
+        Returns a list of (version, model_name) tuples ordered by preference.
+        """
+        priority_names = [
+            self.model,
+            "gemini-3.8-flash",
+            "gemini-3.5-flash",
+            "gemini-3.1-flash-lite",
+            "gemini-2.5-pro",
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-1.5-flash",
+        ]
 
+        discovered_pairs = []
+
+        # Try both v1 and v1beta to discover authorized models
+        for api_version in ["v1", "v1beta"]:
+            list_url = f"https://generativelanguage.googleapis.com/{api_version}/models?key={self.api_key}"
+            try:
+                resp = requests.get(list_url, timeout=10)
+                if resp.status_code == 200:
+                    models_data = resp.json().get("models", [])
+                    for m in models_data:
+                        methods = m.get("supportedGenerationMethods", [])
+                        if "generateContent" in methods:
+                            clean_name = m.get("name", "").replace("models/", "")
+                            if clean_name:
+                                discovered_pairs.append((api_version, clean_name))
+            except Exception as e:
+                pass
+
+        # Sort discovered pairs according to priority
+        def sort_key(pair):
+            ver, name = pair
+            lower = name.lower()
+            for idx, p in enumerate(priority_names):
+                if p and p.lower() in lower:
+                    return idx
+            if "flash" in lower:
+                return 50
+            return 100
+
+        discovered_pairs = sorted(discovered_pairs, key=sort_key)
+
+        # Fallback list if discovery request was blocked or empty
+        fallback_pairs = [
+            ("v1", "gemini-3.8-flash"),
+            ("v1", "gemini-3.5-flash"),
+            ("v1", "gemini-3.1-flash-lite"),
+            ("v1beta", "gemini-3.8-flash"),
+            ("v1beta", "gemini-3.5-flash"),
+            ("v1beta", "gemini-2.5-pro"),
+            ("v1", "gemini-2.5-pro"),
+        ]
+
+        combined = list(dict.fromkeys(discovered_pairs + fallback_pairs))
+        return combined
+
+    def _call_gemini_api(self, prompt: str) -> Optional[dict]:
+        """Call Gemini API with dynamic model discovery and auto-recovery."""
         payload = {
             "contents": [
                 {
@@ -95,8 +155,17 @@ JSON FORMAT:
         }
         headers = {"Content-Type": "application/json"}
 
-        for model_name in unique_models:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={self.api_key}"
+        # If we already found a verified working model in this run, use it first
+        candidates_to_try = []
+        if self._active_model:
+            candidates_to_try.append((self._active_version, self._active_model))
+
+        for pair in self._discover_available_models():
+            if pair not in candidates_to_try:
+                candidates_to_try.append(pair)
+
+        for api_version, model_name in candidates_to_try:
+            url = f"https://generativelanguage.googleapis.com/{api_version}/models/{model_name}:generateContent?key={self.api_key}"
             try:
                 response = requests.post(url, headers=headers, json=payload, timeout=25)
                 if response.status_code == 200:
@@ -106,11 +175,15 @@ JSON FORMAT:
                         text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
                         clean_json = re.sub(r"^```json\s*", "", text_content.strip())
                         clean_json = re.sub(r"\s*```$", "", clean_json).strip()
+                        # Cache the working model and version
+                        self._active_model = model_name
+                        self._active_version = api_version
                         return json.loads(clean_json)
                 else:
-                    print(f"[Gemini API] Model '{model_name}' returned status {response.status_code}: {response.text[:120]}")
+                    # Print brief notice and continue to next candidate
+                    print(f"[Gemini API] ({api_version}/{model_name}) -> status {response.status_code}")
             except Exception as ex:
-                print(f"[Gemini API] Exception querying '{model_name}': {ex}")
+                print(f"[Gemini API] Exception on ({api_version}/{model_name}): {ex}")
 
         return None
 
