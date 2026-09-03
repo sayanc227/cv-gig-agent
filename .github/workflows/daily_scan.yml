@@ -1,0 +1,47 @@
+name: Daily CV Freelance Gig Scout
+
+on:
+  schedule:
+    # Runs everyday at 02:30 UTC (8:00 AM IST)
+    - cron: '30 2 * * *'
+  workflow_dispatch: # Allows manual one-click trigger from GitHub web / mobile app
+
+jobs:
+  scan-and-notify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Needed to commit daily reports & database
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Gig Scout Agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MIN_MATCH_SCORE_ALERT: 65
+          MIN_MATCH_SCORE_SAVE: 40
+        run: |
+          python main.py
+
+      - name: Commit & Push Updated Reports and Database
+        run: |
+          git config --global user.name "CV-Gig-Scout-Bot"
+          git config --global user.email "bot@github-actions.local"
+          git add data/gigs.db reports/
+          # Commit only if there are changes
+          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update daily CV gig digest [skip ci]"
+          git push
