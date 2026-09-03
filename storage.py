@@ -48,11 +48,17 @@ class StorageManager:
             rows = cursor.fetchall()
             return {row[0] for row in rows}
 
-    def filter_unseen(self, jobs: List[JobItem]) -> List[JobItem]:
-        """Filter out already seen jobs so we don't repeat AI analysis."""
-        existing_ids = self.get_existing_ids()
-        unseen = [j for j in jobs if j.id not in existing_ids]
-        return unseen
+    def filter_unseen(self, jobs: List[JobItem], force_rescan: bool = False) -> List[JobItem]:
+        """Filter out already successfully evaluated jobs."""
+        if force_rescan:
+            return jobs
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            # Only skip if the job was previously analyzed with a real AI verdict/pitch
+            cursor.execute("SELECT id FROM gigs WHERE proposal_hook != '' OR (fit_verdict != 'Fallback keyword evaluation' AND fit_verdict != 'Scored via Keyword Match (No Gemini Key set)')")
+            rows = cursor.fetchall()
+            evaluated_ids = {row[0] for row in rows}
+            return [j for j in jobs if j.id not in evaluated_ids]
 
     def save_jobs(self, jobs: List[JobItem]):
         """Save evaluated jobs into SQLite."""

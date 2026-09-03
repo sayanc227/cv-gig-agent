@@ -77,8 +77,11 @@ JSON FORMAT:
         return job
 
     def _call_gemini_api(self, prompt: str) -> Optional[dict]:
-        """Call Gemini REST API directly using standard HTTP (free tier)."""
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+        """Call Gemini REST API with automatic model fallback."""
+        candidate_models = [self.model, "gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
+        # Remove duplicates preserving order
+        unique_models = list(dict.fromkeys(m for m in candidate_models if m))
+
         payload = {
             "contents": [
                 {
@@ -92,21 +95,24 @@ JSON FORMAT:
         }
         headers = {"Content-Type": "application/json"}
 
-        response = requests.post(url, headers=headers, json=payload, timeout=25)
-        if response.status_code != 200:
-            print(f"[Gemini API] Request failed ({response.status_code}): {response.text[:200]}")
-            return None
+        for model_name in unique_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={self.api_key}"
+            try:
+                response = requests.post(url, headers=headers, json=payload, timeout=25)
+                if response.status_code == 200:
+                    data = response.json()
+                    candidates = data.get("candidates", [])
+                    if candidates:
+                        text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                        clean_json = re.sub(r"^```json\s*", "", text_content.strip())
+                        clean_json = re.sub(r"\s*```$", "", clean_json).strip()
+                        return json.loads(clean_json)
+                else:
+                    print(f"[Gemini API] Model '{model_name}' returned status {response.status_code}: {response.text[:120]}")
+            except Exception as ex:
+                print(f"[Gemini API] Exception querying '{model_name}': {ex}")
 
-        data = response.json()
-        candidates = data.get("candidates", [])
-        if not candidates:
-            return None
-
-        text_content = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
-        clean_json = re.sub(r"^```json\s*", "", text_content.strip())
-        clean_json = re.sub(r"\s*```$", "", clean_json).strip()
-
-        return json.loads(clean_json)
+        return None
 
     def _heuristic_score(self, job: JobItem) -> int:
         """Fast keyword fallback if API is unavailable."""
