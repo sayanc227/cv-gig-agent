@@ -17,6 +17,7 @@ class GigAnalysisAgent:
         self.model = model
         self._active_model = None
         self._active_version = "v1"
+        self._cached_models = None
 
     def analyze_job(self, job: JobItem) -> JobItem:
         """Evaluate a single job posting and populate analysis fields."""
@@ -78,12 +79,14 @@ JSON FORMAT:
 
         return job
 
-    def _discover_available_models(self) -> List[tuple]:
+    def _discover_available_models(self) -> List[Tuple[str, str]]:
         """
-        Dynamically query Google AI Studio to see which models and endpoints
+        Dynamically query Google AI Studio once to see which models and endpoints
         are active and authorized for this specific API key.
-        Returns a list of (version, model_name) tuples ordered by preference.
         """
+        if self._cached_models is not None:
+            return self._cached_models
+
         priority_names = [
             self.model,
             "gemini-3.8-flash",
@@ -101,7 +104,7 @@ JSON FORMAT:
         for api_version in ["v1", "v1beta"]:
             list_url = f"https://generativelanguage.googleapis.com/{api_version}/models?key={self.api_key}"
             try:
-                resp = requests.get(list_url, timeout=10)
+                resp = requests.get(list_url, timeout=6)
                 if resp.status_code == 200:
                     models_data = resp.json().get("models", [])
                     for m in models_data:
@@ -110,7 +113,7 @@ JSON FORMAT:
                             clean_name = m.get("name", "").replace("models/", "")
                             if clean_name:
                                 discovered_pairs.append((api_version, clean_name))
-            except Exception as e:
+            except Exception:
                 pass
 
         # Sort discovered pairs according to priority
@@ -138,7 +141,9 @@ JSON FORMAT:
         ]
 
         combined = list(dict.fromkeys(discovered_pairs + fallback_pairs))
-        return combined
+        self._cached_models = combined
+        print(f"[Gemini Agent] Discovered {len(discovered_pairs)} authorized models. Priority candidate: {combined[0] if combined else 'None'}", flush=True)
+        return self._cached_models
 
     def _call_gemini_api(self, prompt: str) -> Optional[dict]:
         """Call Gemini API with dynamic model discovery and auto-recovery."""

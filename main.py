@@ -84,9 +84,9 @@ def run_pipeline(demo: bool = False):
     print(f"\n[Agent Brain] Evaluating {len(unseen_jobs)} jobs against your CV/Data profile...")
     evaluated_jobs: List[JobItem] = []
     for idx, job in enumerate(unseen_jobs, 1):
-        print(f"  [{idx}/{len(unseen_jobs)}] Scoring: {job.title[:50]}... ({job.source})")
+        print(f"  [{idx}/{len(unseen_jobs)}] Scoring: {job.title[:50]}... ({job.source})", flush=True)
         evaluated_job = agent.analyze_job(job)
-        print(f"     => Match: {evaluated_job.match_score}% | {evaluated_job.fit_verdict}")
+        print(f"     => Match: {evaluated_job.match_score}% | {evaluated_job.fit_verdict}", flush=True)
         evaluated_jobs.append(evaluated_job)
 
     # Step 4: Storage & Digest Generation

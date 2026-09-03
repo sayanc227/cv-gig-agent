@@ -29,13 +29,14 @@ jobs:
 
       - name: Run Gig Scout Agent
         env:
+          PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MIN_MATCH_SCORE_ALERT: 65
           MIN_MATCH_SCORE_SAVE: 40
         run: |
-          python main.py
+          python -u main.py
 
       - name: Commit & Push Updated Reports and Database
         run: |
