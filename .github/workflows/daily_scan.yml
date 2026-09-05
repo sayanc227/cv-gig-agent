@@ -2,8 +2,8 @@ name: Daily CV Freelance Gig Scout
 
 on:
   schedule:
-    # Runs everyday at 02:30 UTC (8:00 AM IST)
-    - cron: '30 2 * * *'
+    # Runs at 03:30 UTC (9:00 AM IST) on alternate days (every 2 days)
+    - cron: '30 3 */2 * *'
   workflow_dispatch: # Allows manual one-click trigger from GitHub web / mobile app
 
 jobs:
