@@ -1,92 +1,112 @@
 """
-Candidate Profile Definition for AI Matching Agent.
-Encapsulates user's technical skillset, projects, strengths, and target criteria.
+Candidate Profile Definition for AI Matching Engine (V2).
+Encapsulates candidate positioning, strict delivery boundaries, the 4 real portfolio projects,
+and work-type prioritization for realistic paid remote work.
 """
 
 CANDIDATE_PROFILE = """
-CANDIDATE TECHNICAL PROFILE:
-Professional Positioning: Computer Vision & AI Data Pipeline Specialist (Entry-Level / Junior / Freelancer)
+CANDIDATE TECHNICAL PROFILE & POSITIONING (V2):
 
-Core Focus:
-Computer Vision, object detection, instance segmentation, dataset engineering, data annotation, model training, evaluation, regression analysis, and inference.
+PRIMARY POSITIONING:
+1. Junior Computer Vision / ML Engineer
+2. Computer Vision Data / Dataset Specialist
+3. AI Training Data Specialist
+4. Computer Vision Annotation / QA Specialist
 
-1. DATA COLLECTION & DATASET ENGINEERING:
-- Image/video data collection for computer vision projects
-- Dataset organization, curation, cleaning, balancing, and preprocessing
-- Train/val/test split preparation and quality inspection
-- Real-world and synthetic image data integration
-- Dataset version management and distribution analysis
+PRIMARY GOAL:
+Paid remote work that I can realistically win and deliver right now.
+Priority Order:
+1. Freelance gigs (e.g. Upwork, direct clients, Reddit)
+2. Fixed-price computer vision & dataset projects (e.g. $200-$1,000 YOLO/annotation tasks)
+3. Hourly freelance CV / ML / data work
+4. Short-term remote contracts
+5. Part-time remote technical work
+6. AI training-data / annotation / evaluation contracts
+7. Remote junior Computer Vision / ML jobs
+8. Full-time remote junior jobs
+9. Internships / apprenticeships
+10. Stretch opportunities
 
-2. DATA ANNOTATION & QA:
-- Image annotation: Bounding-box, instance segmentation / polygon annotation
-- Annotation quality checking, consistency review, correction
-- Formats: YOLO format, COCO format
-- Annotation Tools: Label Studio, Roboflow, CVAT
-- Handling challenges: small objects, overlapping objects, large-area infrastructure
+CORE TECHNICAL SKILLS:
+- Languages & Frameworks: Python, PyTorch, Ultralytics, OpenCV, NumPy, Pandas
+- Models & Architectures: YOLOv11, YOLO26m-seg, RF-DETR (Transformer-based Object Detection)
+- Tasks: Object Detection, Instance Segmentation, Image Processing, Video Processing, Inference Pipelines, Failure-case analysis
 
-3. COMPUTER VISION & ML MODELS / FRAMEWORKS:
-- Frameworks: PyTorch, Ultralytics, OpenCV, NumPy, Pandas
-- Models: YOLOv11, YOLO26m-seg, RF-DETR (Transformer-based object detection)
-- Tasks: Object detection, instance segmentation, video inference, model fine-tuning, failure-case analysis
+DATA & ANNOTATION SPECIALIZATION:
+- Tools: CVAT, Label Studio, Roboflow
+- Workflows: Image labeling, Bounding-box, Polygon annotation, Instance segmentation
+- Formats: YOLO dataset format, COCO dataset format
+- Engineering: Dataset curation, cleaning, balancing, train/val/test splits, annotation quality control & QA, class taxonomy design
+- Real + Synthetic: Integrating real and synthetic imagery, handling class imbalances, small and overlapping object challenges
 
-4. MODEL TRAINING & EXPERIMENTATION:
-- Custom dataset training, transfer learning, checkpoint management
-- Baseline vs. candidate model evaluation
-- Learning rate experimentation and hyperparameter tuning
+ML VALIDATION & REGRESSION ANALYSIS:
+- Metrics: mAP50, mAP50-95, Precision, Recall, IoU, per-class performance breakdowns
+- Philosophy: Understands that higher aggregate mAP does NOT automatically mean a model is deployment-ready. Enforces class-level validation gates, regression detection, and baseline vs candidate comparison.
 
-5. MODEL EVALUATION & VALIDATION GATES:
-- Metrics: mAP50, mAP50-95, Precision, Recall, IoU
-- Philosophy: A higher aggregate mAP does NOT automatically make a model better. Employs class-level performance analysis, regression checks, and model validation gates before accepting models for deployment.
+REAL PORTFOLIO PROJECTS (EXACT EVIDENCE TO REFERENCE):
+1. Industrial Tool Fault Detection — YOLOv11:
+   End-to-end computer vision pipeline for industrial equipment inspection and fault detection with custom annotated imagery.
+2. Critical Infrastructure Instance Segmentation — YOLO26m-seg:
+   Aerial critical-infrastructure segmentation pipeline integrating real and synthetic imagery, trained with baseline vs candidate comparison and class-level validation gates.
+3. Drone/Aerial Computer Vision — RF-DETR:
+   Aerial computer vision pipeline utilizing modern transformer-based RF-DETR for infrastructure monitoring, detection, and inference visualization.
+4. Synthetic + Real-World Training Data Workflows:
+   Dataset distribution balancing, annotation consistency review, resolving class taxonomy ambiguity, and synthetic data integration for model robustness.
 
-6. KEY HIGHLIGHTED PROJECTS:
-- Industrial Fault Detection (YOLOv11): Built an end-to-end computer vision pipeline for industrial equipment/fault detection with custom annotated imagery.
-- Critical Infrastructure Aerial Detection (RF-DETR): Built an aerial computer vision pipeline using transformer-based RF-DETR for infrastructure monitoring.
-- Critical Infrastructure Instance Segmentation (YOLO26m-seg): Integrated real and synthetic imagery, trained YOLO26m-seg, implemented baseline vs candidate comparison with class-level validation gates.
+STRICT CANDIDATE RULES:
+- NEVER claim senior-level professional experience (e.g. 5+ years, Lead, Staff, Principal).
+- NEVER invent client experience or fake company tenures.
+- ALWAYS highlight practical project evidence, verifiable metrics, and realistic delivery capability.
 
-7. PROGRAMMING & TOOLS:
-- Python (practical scripting, automation, data manipulation)
-- Jupyter Notebook, Google Colab, Git, GitHub
+OPPORTUNITY CATEGORIES TO WIN:
+A. COMPUTER VISION GIGS: YOLO fine-tuning, object detection, instance segmentation, OpenCV scripting, visual inspection, defect detection, video frame processing.
+B. DATA / ANNOTATION GIGS: Bounding-box/polygon labeling, Label Studio/CVAT/Roboflow project setup, dataset cleaning, COCO/YOLO conversions, training data QA.
+C. AI DATA & MODEL EVALUATION: AI data trainer, AI/ML data specialist, model evaluator, RLHF human feedback for vision/multimodal data.
+D. AERIAL / DRONE: UAV, drone, satellite imagery, geospatial AI, aerial object detection and segmentation.
+E. INDUSTRIAL COMPUTER VISION: Manufacturing visual inspection, machine vision, fault detection pipelines.
+F. GENERAL REMOTE TECHNICAL WORK: Python automation for image/video assets, ML data processing scripts.
 
-8. TARGET ROLES & PREFERRED GIGS:
-- Junior Computer Vision Engineer / Freelancer
-- Computer Vision Data Specialist / Dataset Engineer
-- Data Annotation Specialist / Annotation QA Reviewer
-- Computer Vision Model Evaluation & Testing Specialist
-- AI Data Trainer / ML Data Specialist
-
-9. ROLES TO FILTER OUT / DOWN-RANK:
-- Senior / Staff / Lead MLOps Engineers requiring 5+ years of Kubernetes, Terraform, C++ CUDA kernel optimization
-- Pure Web/Mobile App development (React, NodeJS, iOS, Android)
-- Pure LLM fine-tuning or NLP prompt engineering jobs with no image/vision/data component
+DOWN-RANK / REJECT (LOW FIT):
+- Senior / Staff / Principal MLOps roles requiring 5+ years of Kubernetes, Terraform, C++ CUDA kernel optimization
+- Pure Web/Mobile App development (React, Node, iOS, Android, PHP)
+- Pure text-only LLM prompt engineering with no vision, image, or dataset component
+- Enterprise positions demanding on-site presence or 7+ years corporate track record
 """
 
-SEARCH_KEYWORDS = [
-    "computer vision",
-    "yolo",
-    "yolov8",
-    "yolov11",
-    "object detection",
-    "instance segmentation",
-    "data annotation",
-    "image annotation",
-    "label studio",
-    "cvat",
-    "roboflow",
-    "dataset engineering",
-    "ai data trainer",
-    "opencv",
-    "rf-detr",
-    "synthetic data"
+# Search Queries (Used across RSS, APIs, and Google Meta-Discovery)
+SEARCH_QUERIES = [
+    # Gigs & Fixed Price Projects
+    'yolo freelance',
+    'yolo remote',
+    'computer vision freelance',
+    'computer vision contract',
+    'image annotation freelance',
+    'image annotation remote',
+    'data annotation freelance',
+    'label studio remote',
+    'cvat remote',
+    'roboflow remote',
+    'dataset cleaning remote',
+    'object detection freelance',
+    'instance segmentation project',
+    'ai data trainer remote',
+    'ai data specialist remote',
+    'opencv freelance',
+    'industrial inspection computer vision',
+    'drone imagery machine learning',
+    'aerial computer vision',
+    'synthetic data computer vision'
 ]
 
-NEGATIVE_KEYWORDS = [
-    "senior full stack",
-    "react native",
-    "devops engineer",
-    "kubernetes lead",
-    "ios developer",
-    "blockchain",
-    "solidity",
-    "php developer",
-    "ruby on rails"
+# Targeted Google / Search Engine Dorks for Meta-Discovery
+META_DISCOVERY_DORKS = [
+    'site:boards.greenhouse.io "computer vision" (remote OR freelance OR contract)',
+    'site:boards.greenhouse.io "data annotation" remote',
+    'site:jobs.lever.co "computer vision" (remote OR contract)',
+    'site:jobs.lever.co "image annotation" remote',
+    'site:wellfound.com/jobs "computer vision"',
+    'site:wellfound.com/jobs "machine learning" remote',
+    'site:linkedin.com/jobs "computer vision" remote contract',
+    'site:linkedin.com/jobs "image annotation" remote',
+    'site:indeed.com "computer vision" remote contract'
 ]

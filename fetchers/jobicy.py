@@ -1,7 +1,7 @@
 import requests
 from typing import List
-from .base import BaseFetcher, JobItem, clean_html, generate_job_id
-from config import MAX_ITEMS_PER_SOURCE
+from .base import BaseFetcher, JobItem, clean_html, generate_job_id, canonicalize_url, WorkType
+from config import MAX_ITEMS_PER_SOURCE, ENABLE_JOBICY
 
 class JobicyFetcher(BaseFetcher):
     name = "Jobicy"
@@ -12,13 +12,16 @@ class JobicyFetcher(BaseFetcher):
     }
 
     def fetch(self) -> List[JobItem]:
+        if not ENABLE_JOBICY:
+            return []
+
         jobs: List[JobItem] = []
         seen_urls = set()
 
         for tag in self.TAGS:
             url = f"https://jobicy.com/api/v2/remote-jobs?count=20&tag={tag}"
             try:
-                response = requests.get(url, headers=self.HEADERS, timeout=12)
+                response = requests.get(url, headers=self.HEADERS, timeout=8)
                 if response.status_code != 200:
                     continue
 
@@ -26,10 +29,11 @@ class JobicyFetcher(BaseFetcher):
                 items = data.get("jobs", [])
 
                 for item in items[:MAX_ITEMS_PER_SOURCE]:
-                    apply_url = item.get("url", "")
-                    if not apply_url or apply_url in seen_urls:
+                    raw_url = item.get("url", "")
+                    clean_link = canonicalize_url(raw_url)
+                    if not clean_link or clean_link in seen_urls:
                         continue
-                    seen_urls.add(apply_url)
+                    seen_urls.add(clean_link)
 
                     title = item.get("jobTitle", "Untitled")
                     company = item.get("companyName", "Company")
@@ -41,19 +45,34 @@ class JobicyFetcher(BaseFetcher):
                     if salary or salary_max:
                         salary_str = f"${salary} - ${salary_max}" if salary and salary_max else f"${salary or salary_max}"
 
+                    job_type = item.get("jobType", "").lower()
+                    work_type = WorkType.FULL_TIME_REMOTE
+                    if "contract" in job_type or "freelance" in job_type:
+                        work_type = WorkType.SHORT_TERM_CONTRACT
+                    elif "part-time" in job_type:
+                        work_type = WorkType.PART_TIME_REMOTE
+                    elif any(w in title.lower() for w in ["annotation", "label", "data trainer"]):
+                        work_type = WorkType.AI_DATA_CONTRACT
+
                     date = item.get("pubDate", "")
                     location = item.get("jobGeo", "Remote")
 
                     job = JobItem(
-                        id=generate_job_id(self.name, apply_url, title),
+                        id=generate_job_id(self.name, clean_link, title),
                         title=f"{title} at {company}",
                         source=self.name,
-                        url=apply_url,
+                        source_domain="jobicy.com",
+                        url=clean_link,
+                        canonical_url=clean_link,
                         description=cleaned_desc[:2500],
                         published_at=date,
                         company=company,
                         budget_or_salary=salary_str,
-                        location=location
+                        salary=salary_str,
+                        budget=salary_str,
+                        location=location,
+                        discovery_method="public_api",
+                        work_type=work_type
                     )
                     jobs.append(job)
             except Exception as e:
